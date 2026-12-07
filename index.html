@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Datos Bajo Control</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div>
+          <h1>Datos Bajo Control</h1>
+          <div class="brand-line"></div>
+        </div>
+      </div>
+
+      <div class="role-selector" aria-label="Selector de rol activo">
+        <div class="session-status"><span class="dot"></span> SESIÓN SIMULADA</div>
+        <div class="role-buttons">
+          <button type="button" class="role-btn active" data-role="EJECUTIVO">Ejecutivo</button>
+          <button type="button" class="role-btn" data-role="ADMINISTRATIVO">Administrativo</button>
+          <button type="button" class="role-btn" data-role="OPERATIVO">Operativo</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div class="permission-strip">
+    <div id="privilegeText">Privilegios actuales: Acceso total a información Pública, Limitada y Confidencial.</div>
+    <div class="permission-pills">
+      <span class="pill public">Operativo: Acceso Publico</span>
+      <span class="pill limited">Administrativo: Acceso Limitado</span>
+      <span class="pill confidential">Ejecutivo: Acceso Total</span>
+    </div>
+  </div>
+
+  <main>
+    <div class="grid-main">
+      <section class="panel">
+        <div class="panel-title"><h2>Clasificador de Archivo o Texto (Ejemplos)</h2></div>
+
+        <div class="samples">
+          <button type="button" class="sample public" data-sample="public"><strong>Manual Operativo</strong><span>Público · 3 sectores</span></button>
+          <button type="button" class="sample limited" data-sample="limited"><strong>Nómina y Facturas</strong><span>Limitado · Ejec/Admin</span></button>
+          <button type="button" class="sample confidential" data-sample="confidential"><strong>Plan Fusión M&amp;A</strong><span>Confidencial · Solo Ejec.</span></button>
+          <button type="button" class="sample mixed" data-sample="mixed"><strong>Incidente TI Mixto</strong><span>Auto-escalado DLP</span></button>
+        </div>
+
+        <div class="dropzone" id="dropzone">
+          <div><strong>Arrastra un archivo aquí o explora tu equipo</strong><br><small>TXT, CSV, JSON, MD, LOG, XML, PDF, XLS, XLSX</small></div>
+          <input id="fileInput" type="file" accept=".txt,.csv,.json,.md,.log,.xml,.pdf,.docx,.rtf,.xls,.xlsx" hidden>
+        </div>
+
+        <form id="classificationForm">
+          <div class="form-grid">
+            <div>
+              <label for="docTitle">Nombre del archivo</label>
+              <input id="docTitle" type="text" placeholder="Ej. Presupuesto_2026.xlsx" required>
+            </div>
+            <div>
+              <label for="sectorHint">Sector origen</label>
+              <select id="sectorHint">
+                <option value="AUTO">Automatico
+                <option value="EJECUTIVO">Ejecutivo</option>
+                <option value="ADMINISTRATIVO">Administrativo</option>
+                <option value="OPERATIVO">Operativo</option>
+              </select>
+            </div>
+          </div>
+
+          <label for="docContent">Contenido / Extracto a analizar</label>
+          <textarea id="docContent" placeholder="Pega aquí el texto que deseas clasificar..." required></textarea>
+          <button class="primary-btn" type="submit">Clasificar, asignar sector y guardar</button>
+        </form>
+      </section>
+
+      <section class="panel">
+        <div class="panel-title"><h2>Resultadoss</h2></div>
+        <div id="resultEmpty" class="result-empty">
+          <div><strong>Motor de Clasificación Listo</strong><br><small>Elige un escenario o carga un archivo.</small></div>
+        </div>
+
+        <div id="resultBox" class="result-box">
+          <div id="classificationBox" class="classification public">
+            <strong id="classificationSector">Sector Propietario: Operativo</strong>
+            <h3 id="classificationLevel">PÚBLICO</h3>
+            <p id="classificationSummary"></p>
+            <div id="findings" class="findings"></div>
+          </div>
+
+          <div class="policy-grid">
+            <div class="policy-card"><h4>Política de Acceso</h4><ul id="accessPolicy"></ul></div>
+            <div class="policy-card"><h4>Almacenamiento</h4><ul id="storagePolicy"></ul></div>
+            <div class="policy-card"><h4>Protección DLP</h4><ul id="dlpPolicy"></ul></div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <section class="panel repository">
+      <div class="panel-title"><h2>Repositorio Corporativo Compartido</h2><span id="repoView">Vista: Ejecutivo</span></div>
+      <div id="repositoryGrid" class="repo-grid"></div>
+    </section>
+
+    <section class="panel audit">
+      <div class="panel-title"><h2>Bitácora de Auditoría</h2></div>
+      <div class="audit-table-wrap">
+        <table>
+          <thead><tr><th>Hora</th><th>Evento</th><th>Rol</th><th>Archivo</th><th>Clasificación</th><th>Resultado</th></tr></thead>
+          <tbody id="auditBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <div id="modalBackdrop" class="modal-backdrop">
+    <div class="modal">
+      <div id="modalNotice"></div>
+      <h3 id="modalTitle"></h3>
+      <pre id="modalContent"></pre>
+      <button type="button" class="open-btn" id="closeModal">Cerrar</button>
+    </div>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+  <script src="https://unpkg.com/mammoth@1.8.0/mammoth.browser.min.js"></script>
+  <script src="js/main.js"></script>
+
+</body>
+</html>
